@@ -3,8 +3,6 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Find your size | NoGuess", page_icon="👕", layout="wide")
-
 
 def get_answer(question):
     # Placeholder until the Gemini agent and database tools are connected
@@ -24,23 +22,6 @@ def show_message(role, content):
         st.write(content)
         st.space("small")
 
-
-# Top bar: app name on the left, page buttons on the right
-# TODO: switch_page to Browse, Compare and History once a teammate adds them
-logo, nav = st.columns([1, 2], vertical_alignment="center")
-with logo:
-    st.subheader("NoGuess", anchor=False)
-with nav:
-    with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
-        st.markdown(":primary[**Ask**]")  # we are already on the Ask page
-        if st.button("Browse", type="tertiary"):
-            st.toast("The Browse page is coming soon.")
-        if st.button("Compare", type="tertiary"):
-            st.toast("The Compare page is coming soon.")
-        if st.button("History", type="tertiary"):
-            st.toast("The History page is coming soon.")
-
-st.divider()
 
 # Two columns: the chat on the left, brand info on the right.
 # On a phone the columns stack, so the brand info moves below the chat.

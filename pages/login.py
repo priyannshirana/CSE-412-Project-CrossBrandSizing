@@ -4,10 +4,6 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Log in | NoGuess", page_icon="👕", layout="wide")
-
-st.subheader("NoGuess", anchor=False)
-
 st.space("large")
 
 # The login card, centered on the page
@@ -34,7 +30,7 @@ with st.container(horizontal=True, horizontal_alignment="center"):
                     st.error("Please enter your email and password.")
                 else:
                     st.session_state["user_email"] = email
-                    st.switch_page("pages/2_Find_Your_Size.py")
+                    st.switch_page("pages/find_your_size.py")
 
         else:
             st.header("Create your account", anchor=False)
@@ -50,8 +46,8 @@ with st.container(horizontal=True, horizontal_alignment="center"):
                 else:
                     st.session_state["user_name"] = name
                     st.session_state["user_email"] = new_email
-                    st.switch_page("pages/2_Find_Your_Size.py")
+                    st.switch_page("pages/find_your_size.py")
 
         with st.container(horizontal=True, horizontal_alignment="center"):
             if st.button("Continue without an account", type="tertiary"):
-                st.switch_page("pages/2_Find_Your_Size.py")
+                st.switch_page("pages/find_your_size.py")
