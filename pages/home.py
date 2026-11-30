@@ -31,16 +31,17 @@ with st.container(horizontal=True, horizontal_alignment="center"):
 
 st.space("medium")
 
-# Example chat so visitors can see what the app does
+# Example chat so visitors can see what the app does.
+# Streamlit boxes can't have a background color, so we use st.warning and
+# make its colors white with dark text in .streamlit/config.toml (the yellow* settings).
+# :gray-background[...] puts a tan highlight behind the question, like a chat bubble.
 with st.container(horizontal=True, horizontal_alignment="center"):
-    with st.container(border=True, width=760):
-        with st.container(horizontal=True, horizontal_alignment="right"):
-            with st.container(border=True, width="content"):
-                st.write("I'm a medium at UNIQLO. What should I get at Zara?")
-        st.write(
-            "Get a **M**. It's within an inch of your UNIQLO M. "
-            "Zara runs small, so go to a **L** if you want it relaxed."
-        )
+    st.warning(
+        ":gray-background[I'm a medium at UNIQLO. What should I get at Zara?]\n\n"
+        "Get a **M**. It's within an inch of your UNIQLO M. "
+        "Zara runs small, so go to a **L** if you want it relaxed.",
+        width=760,
+    )
 
 st.space("large")
 
