@@ -4,7 +4,7 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Log in | NoGuess", page_icon="👕", layout="centered")
+st.set_page_config(page_title="Log in | NoGuess", page_icon="👕", layout="wide")
 
 st.subheader("NoGuess", anchor=False)
 

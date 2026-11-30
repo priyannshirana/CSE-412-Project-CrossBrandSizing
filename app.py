@@ -3,7 +3,7 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="NoGuess", page_icon="👕", layout="centered")
+st.set_page_config(page_title="NoGuess", page_icon="👕", layout="wide")
 
 # Top bar: app name on the left, buttons on the right
 logo, nav = st.columns([1, 2], vertical_alignment="center")
@@ -40,14 +40,15 @@ with st.container(horizontal=True, horizontal_alignment="center"):
 st.space("medium")
 
 # Example chat so visitors can see what the app does
-with st.container(border=True):
-    with st.container(horizontal=True, horizontal_alignment="right"):
-        with st.container(border=True, width="content"):
-            st.write("I'm a medium at UNIQLO. What should I get at Zara?")
-    st.write(
-        "Get a **M**. It's within an inch of your UNIQLO M. "
-        "Zara runs small, so go to a **L** if you want it relaxed."
-    )
+with st.container(horizontal=True, horizontal_alignment="center"):
+    with st.container(border=True, width=760):
+        with st.container(horizontal=True, horizontal_alignment="right"):
+            with st.container(border=True, width="content"):
+                st.write("I'm a medium at UNIQLO. What should I get at Zara?")
+        st.write(
+            "Get a **M**. It's within an inch of your UNIQLO M. "
+            "Zara runs small, so go to a **L** if you want it relaxed."
+        )
 
 st.space("large")
 
@@ -58,7 +59,7 @@ steps = [
     ("We check the charts", "The assistant looks up size charts and fit reviews for each brand."),
     ("Pick your size", "Get a size, the measurements behind it, and how the brand fits."),
 ]
-step_columns = st.columns(len(steps), gap="medium")
+step_columns = st.columns(len(steps), gap="large")
 for number, (column, (title, text)) in enumerate(zip(step_columns, steps), start=1):
     with column:
         st.markdown(f":primary[**{number}**]")
@@ -71,6 +72,6 @@ st.divider()
 # Brands we have size charts for (same brands as data.sql)
 st.caption("Size charts for")
 brands = ["H&M", "Zara", "UNIQLO", "Levi's", "Gap", "adidas"]
-with st.container(horizontal=True, gap="large"):
+with st.container(horizontal=True, horizontal_alignment="distribute"):
     for brand in brands:
         st.markdown(f"##### {brand}", anchors=False)
