@@ -14,49 +14,62 @@ def get_answer(question):
     )
 
 
+def show_message(role, content):
+    # User messages sit in a bubble on the right, answers are plain text on the left
+    if role == "user":
+        with st.container(horizontal=True, horizontal_alignment="right"):
+            with st.container(border=True, width="content"):
+                st.write(content)
+    else:
+        st.write(content)
+        st.space("small")
+
+
 # Top bar: app name on the left, page buttons on the right
 # TODO: switch_page to Browse, Compare and History once a teammate adds them
-logo, ask_button, browse_button, compare_button, history_button = st.columns([3, 1, 1.2, 1.3, 1.2])
+logo, nav = st.columns([1, 2], vertical_alignment="center")
 with logo:
-    st.subheader("NoGuess")
-with ask_button:
-    st.button("Ask", type="tertiary", disabled=True)  # we are already on the Ask page
-with browse_button:
-    if st.button("Browse", type="tertiary"):
-        st.toast("The Browse page is coming soon.")
-with compare_button:
-    if st.button("Compare", type="tertiary"):
-        st.toast("The Compare page is coming soon.")
-with history_button:
-    if st.button("History", type="tertiary"):
-        st.toast("The History page is coming soon.")
+    st.subheader("NoGuess", anchor=False)
+with nav:
+    with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):
+        st.markdown(":primary[**Ask**]")  # we are already on the Ask page
+        if st.button("Browse", type="tertiary"):
+            st.toast("The Browse page is coming soon.")
+        if st.button("Compare", type="tertiary"):
+            st.toast("The Compare page is coming soon.")
+        if st.button("History", type="tertiary"):
+            st.toast("The History page is coming soon.")
 
-st.title("Find your size at any brand")
-st.write("Ask in plain words. Answers come from our size charts and fit reviews.")
+st.divider()
+
+st.title("Find your size at any brand", anchor=False)
+st.markdown(":gray[Ask in plain words. Answers come from our size charts and fit reviews.]")
 
 if "user_email" in st.session_state:
     st.caption(f"Logged in as {st.session_state['user_email']}")
+
+st.space("small")
 
 # The chat history lives in session_state so it stays when the page reruns
 if "messages" not in st.session_state:
     st.session_state["messages"] = []
 
 for message in st.session_state["messages"]:
-    with st.chat_message(message["role"]):
-        st.write(message["content"])
+    show_message(message["role"], message["content"])
 
 # Example questions the user can click instead of typing
-st.caption("Try one of these")
 suggestions = [
     "Which brands run small in tops?",
     "Compare chest for size M",
     "Show H&M bottoms",
 ]
 clicked_question = None
-suggestion_columns = st.columns(len(suggestions))
-for column, suggestion in zip(suggestion_columns, suggestions):
-    if column.button(suggestion, use_container_width=True):
-        clicked_question = suggestion
+if len(st.session_state["messages"]) == 0:
+    st.caption("Try one of these")
+with st.container(horizontal=True):
+    for suggestion in suggestions:
+        if st.button(suggestion):
+            clicked_question = suggestion
 
 typed_question = st.chat_input("Ask about a brand or size")
 

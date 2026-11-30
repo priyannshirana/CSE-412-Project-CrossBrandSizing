@@ -2,5 +2,16 @@
 base = "light"
 primaryColor = "#C62755"
 backgroundColor = "#FFF7EC"
-secondaryBackgroundColor = "#F3E8D7"
+secondaryBackgroundColor = "#FFFCF7"
 textColor = "#2B2620"
+borderColor = "#E6D9C4"
+showWidgetBorder = true
+baseRadius = "0.75rem"
+font = "DM Sans:https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
+headingFontWeights = [700, 700, 700, 700, 700, 700]
+headingFontSizes = ["3.25rem", "2rem", "1.4rem", "1.15rem", "1rem", "0.9rem"]
+
+[client]
+# We have our own buttons for moving between pages, so hide the sidebar list
+showSidebarNavigation = false
+toolbarMode = "minimal"
