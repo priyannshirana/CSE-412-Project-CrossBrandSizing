@@ -24,7 +24,7 @@ def show_top_bar(current_page=""):
     # Logged out: How it works, Log in. Logged in: the app pages and a profile menu.
     logo, links = st.columns([1, 3], vertical_alignment="center")
     with logo:
-        st.subheader("NoGuess", anchor=False)
+        st.subheader(":blue[NoGuess]", anchor=False)
 
     with links:
         with st.container(horizontal=True, horizontal_alignment="right", vertical_alignment="center"):

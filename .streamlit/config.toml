@@ -6,6 +6,11 @@ secondaryBackgroundColor = "#FFFCF7"
 textColor = "#2B2620"
 linkColor = "#2B2620"
 linkUnderline = false
+# Deep teal, only used for the NoGuess name in the top bar
+blueColor = "#0F7C76"
+blueTextColor = "#0F7C76"
+# Space above the top bar
+paddingTop = "0.5rem"
 borderColor = "#E6D9C4"
 showWidgetBorder = true
 baseRadius = "0.75rem"
