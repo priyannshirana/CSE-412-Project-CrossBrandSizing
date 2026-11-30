@@ -2,6 +2,10 @@
 
 import streamlit as st
 
+from common import BRANDS, is_logged_in, show_top_bar
+
+show_top_bar(current_page="Home")
+
 st.space("large")
 
 # Hero section
@@ -16,7 +20,11 @@ with st.container(horizontal=True, horizontal_alignment="center"):
 
 with st.container(horizontal=True, horizontal_alignment="center"):
     if st.button("Get started", type="primary"):
-        st.switch_page("pages/find_your_size.py")
+        # New visitors log in first, people who are already logged in go straight to Ask
+        if is_logged_in():
+            st.switch_page("pages/find_your_size.py")
+        else:
+            st.switch_page("pages/login.py")
     # TODO: switch_page to the Browse page once a teammate adds it
     if st.button("Browse size charts"):
         st.toast("The Browse page is coming soon.")
@@ -36,8 +44,9 @@ with st.container(horizontal=True, horizontal_alignment="center"):
 
 st.space("large")
 
-# How it works: three short steps side by side
-st.header("How it works", anchor=False)
+# How it works: three short steps side by side.
+# The anchor lets the "How it works" link in the top bar scroll here.
+st.header("How it works", anchor="how-it-works")
 steps = [
     ("Ask", 'Type a question like "I\'m a M at UNIQLO, what should I get at Zara?"'),
     ("We check the charts", "The assistant looks up size charts and fit reviews for each brand."),
@@ -53,9 +62,8 @@ for number, (column, (title, text)) in enumerate(zip(step_columns, steps), start
 st.space("medium")
 st.divider()
 
-# Brands we have size charts for (same brands as data.sql)
+# Brands we have size charts for
 st.caption("Size charts for")
-brands = ["H&M", "Zara", "UNIQLO", "Levi's", "Gap", "adidas"]
 with st.container(horizontal=True, horizontal_alignment="distribute"):
-    for brand in brands:
+    for brand in BRANDS:
         st.markdown(f"##### {brand}", anchors=False)

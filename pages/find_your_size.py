@@ -3,6 +3,12 @@
 
 import streamlit as st
 
+from common import BRAND_FITS, is_logged_in, show_top_bar
+
+# Only logged-in users (or guests who chose to continue) can use the chat
+if not is_logged_in():
+    st.switch_page("pages/login.py")
+
 
 def get_answer(question):
     # Placeholder until the Gemini agent and database tools are connected
@@ -23,6 +29,8 @@ def show_message(role, content):
         st.space("small")
 
 
+show_top_bar(current_page="Ask")
+
 # Two columns: the chat on the left, brand info on the right.
 # On a phone the columns stack, so the brand info moves below the chat.
 chat_column, info_column = st.columns([2.2, 1], gap="large")
@@ -30,9 +38,6 @@ chat_column, info_column = st.columns([2.2, 1], gap="large")
 with chat_column:
     st.title("Find your size at any brand", anchor=False)
     st.markdown(":gray[Ask in plain words. Answers come from our size charts and fit reviews.]")
-
-    if "user_email" in st.session_state:
-        st.caption(f"Logged in as {st.session_state['user_email']}")
 
     st.space("small")
 
@@ -63,20 +68,18 @@ with info_column:
     with st.container(border=True):
         st.markdown("#### Brands we cover", anchors=False)
         st.caption("How each brand fits, from our fit reviews")
-        # Same brands and fit tendencies as data.sql
-        # TODO: load these from the Brand table once the database is connected
-        brand_fits = [
-            ("H&M", "True to size"),
-            ("Zara", "Runs small"),
-            ("UNIQLO", "True to size"),
-            ("Levi's", "True to size"),
-            ("Gap", "True to size"),
-            ("adidas", "True to size"),
-        ]
-        for brand, fit in brand_fits:
+        # Show the user's preferred brands first, marked with a star
+        preferred = st.session_state["user"]["preferred_brands"]
+        my_brands = [(brand, fit) for brand, fit in BRAND_FITS if brand in preferred]
+        other_brands = [(brand, fit) for brand, fit in BRAND_FITS if brand not in preferred]
+        sorted_brands = my_brands + other_brands
+        for brand, fit in sorted_brands:
             # One row per brand: name on the left, fit on the right
             with st.container(horizontal=True, horizontal_alignment="distribute"):
-                st.markdown(f"**{brand}**")
+                if brand in preferred:
+                    st.markdown(f"**{brand}** :primary[:material/star:]")
+                else:
+                    st.markdown(f"**{brand}**")
                 if fit == "True to size":
                     st.markdown(f":gray[{fit}]")
                 else:
