@@ -9,11 +9,6 @@ linkUnderline = false
 # Deep teal, only used for the NoGuess name in the top bar
 blueColor = "#0F7C76"
 blueTextColor = "#0F7C76"
-# White box with dark text for st.warning (used for the example chat on the landing page)
-yellowBackgroundColor = "#FFFFFF"
-yellowTextColor = "#2B2620"
-# Tan highlight for :gray-background[...] text
-grayBackgroundColor = "#F3E8D7"
 # Space above the top bar
 paddingTop = "0.5rem"
 borderColor = "#E6D9C4"

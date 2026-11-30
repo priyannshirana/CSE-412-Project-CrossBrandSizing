@@ -31,17 +31,26 @@ with st.container(horizontal=True, horizontal_alignment="center"):
 
 st.space("medium")
 
-# Example chat so visitors can see what the app does.
-# Streamlit boxes can't have a background color, so we use st.warning and
-# make its colors white with dark text in .streamlit/config.toml (the yellow* settings).
-# :gray-background[...] puts a tan highlight behind the question, like a chat bubble.
+# Example chat so visitors can see what the app does
 with st.container(horizontal=True, horizontal_alignment="center"):
-    st.warning(
-        ":gray-background[I'm a medium at UNIQLO. What should I get at Zara?]\n\n"
-        "Get a **M**. It's within an inch of your UNIQLO M. "
-        "Zara runs small, so go to a **L** if you want it relaxed.",
-        width=760,
-    )
+    with st.container(border=True, width=760):
+        with st.chat_message("user", avatar=":material/person:"):
+            st.write("I'm a medium at UNIQLO. What should I get at Zara?")
+        with st.chat_message("assistant", avatar=":material/checkroom:"):
+            st.write(
+                "Get a **M**. It's within an inch of your UNIQLO M. "
+                "Zara runs small, so go to a **L** if you want it relaxed."
+            )
+
+        # Typing a question here works like "Get started"
+        first_question = st.chat_input("Ask about a brand or size", key="landing_chat")
+        if first_question:
+            # Remember the question so the Ask page can answer it after login
+            st.session_state["pending_question"] = first_question
+            if is_logged_in():
+                st.switch_page("pages/find_your_size.py")
+            else:
+                st.switch_page("pages/login.py")
 
 st.space("large")
 

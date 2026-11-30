@@ -19,14 +19,13 @@ def get_answer(question):
 
 
 def show_message(role, content):
-    # User messages sit in a bubble on the right, answers are plain text on the left
+    # Same chat look as the example on the landing page
     if role == "user":
-        with st.container(horizontal=True, horizontal_alignment="right"):
-            with st.container(border=True, width="content"):
-                st.write(content)
+        avatar = ":material/person:"
     else:
+        avatar = ":material/checkroom:"
+    with st.chat_message(role, avatar=avatar):
         st.write(content)
-        st.space("small")
 
 
 show_top_bar(current_page="Ask")
@@ -87,6 +86,11 @@ with info_column:
                     st.markdown(f":primary[**{fit}**]")
 
 question = typed_question or clicked_question
+
+# A question typed on the landing page before logging in
+if "pending_question" in st.session_state:
+    question = st.session_state.pop("pending_question")
+
 if question:
     st.session_state["messages"].append({"role": "user", "content": question})
     answer = get_answer(question)
