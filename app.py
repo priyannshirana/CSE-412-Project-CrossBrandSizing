@@ -1,17 +1,23 @@
-# Landing page for CrossBrandSizing.
+# Landing page for NoGuess.
 # Run the app with:  streamlit run app.py
 
 import streamlit as st
 
-st.set_page_config(page_title="CrossBrandSizing", page_icon="👕", layout="centered")
+st.set_page_config(page_title="NoGuess", page_icon="👕", layout="centered")
 
-# Top bar: app name on the left, log in button on the right
-left, right = st.columns([3, 1])
-with left:
-    st.subheader("CrossBrandSizing")
-with right:
-    if st.button("Log in", use_container_width=True):
+# Top bar: app name on the left, buttons on the right
+logo, how_it_works_button, login_button, top_start_button = st.columns([3, 2, 1.3, 2])
+with logo:
+    st.subheader("NoGuess")
+with how_it_works_button:
+    if st.button("How it works", type="tertiary"):
+        st.toast("Scroll down to see how it works.")
+with login_button:
+    if st.button("Log in", type="tertiary"):
         st.switch_page("pages/1_Login.py")
+with top_start_button:
+    if st.button("Get started", type="primary", key="top_get_started"):
+        st.switch_page("pages/2_Find_Your_Size.py")
 
 # Hero section
 st.title("Know your size at every brand.")
@@ -20,8 +26,14 @@ st.write(
     "Ask once and get the size that fits."
 )
 
-if st.button("Get started", type="primary"):
-    st.switch_page("pages/2_Find_Your_Size.py")
+start_button, browse_button, _ = st.columns([1, 1.4, 2])
+with start_button:
+    if st.button("Get started", type="primary", key="hero_get_started"):
+        st.switch_page("pages/2_Find_Your_Size.py")
+with browse_button:
+    # TODO: switch_page to the Browse page once a teammate adds it
+    if st.button("Browse size charts"):
+        st.toast("The Browse page is coming soon.")
 
 # Example chat so visitors can see what the app does
 with st.container(border=True):

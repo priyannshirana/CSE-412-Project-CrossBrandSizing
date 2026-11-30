@@ -3,7 +3,7 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Find your size | CrossBrandSizing", page_icon="👕", layout="centered")
+st.set_page_config(page_title="Find your size | NoGuess", page_icon="👕", layout="centered")
 
 
 def get_answer(question):
@@ -14,7 +14,23 @@ def get_answer(question):
     )
 
 
-st.subheader("CrossBrandSizing")
+# Top bar: app name on the left, page buttons on the right
+# TODO: switch_page to Browse, Compare and History once a teammate adds them
+logo, ask_button, browse_button, compare_button, history_button = st.columns([3, 1, 1.2, 1.3, 1.2])
+with logo:
+    st.subheader("NoGuess")
+with ask_button:
+    st.button("Ask", type="tertiary", disabled=True)  # we are already on the Ask page
+with browse_button:
+    if st.button("Browse", type="tertiary"):
+        st.toast("The Browse page is coming soon.")
+with compare_button:
+    if st.button("Compare", type="tertiary"):
+        st.toast("The Compare page is coming soon.")
+with history_button:
+    if st.button("History", type="tertiary"):
+        st.toast("The History page is coming soon.")
+
 st.title("Find your size at any brand")
 st.write("Ask in plain words. Answers come from our size charts and fit reviews.")
 

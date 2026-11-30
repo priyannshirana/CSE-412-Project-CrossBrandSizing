@@ -4,9 +4,9 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Log in | CrossBrandSizing", page_icon="👕", layout="centered")
+st.set_page_config(page_title="Log in | NoGuess", page_icon="👕", layout="centered")
 
-st.subheader("CrossBrandSizing")
+st.subheader("NoGuess")
 
 with st.container(border=True):
     login_tab, signup_tab = st.tabs(["Log in", "Create account"])
