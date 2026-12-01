@@ -1,7 +1,8 @@
-# Secrets and local env
+# Secrets and environment variables
 .env
 .env.local
 *.pem
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
@@ -11,11 +12,11 @@ __pycache__/
 venv/
 .envrc
 
-# Local database dumps (may contain data; keep out of git unless the team agrees)
+# Database backups
 *.dump
 backups/
 
-# OS / editor
+# OS and editor
 .DS_Store
 Thumbs.db
 .idea/
