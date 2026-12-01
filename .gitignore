@@ -1,4 +1,23 @@
+# Secrets and environment variables
+.env
+.env.local
+*.pem
+.streamlit/secrets.toml
+
+# Python
 __pycache__/
+*.py[cod]
+*.egg-info/
 .venv/
 venv/
-.streamlit/secrets.toml
+.envrc
+
+# Database backups
+*.dump
+backups/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

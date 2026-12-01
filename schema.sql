@@ -17,6 +17,7 @@ CREATE TABLE SizeChart (
     size_label VARCHAR(10),
     brand_id INTEGER,
     category_id INTEGER,
+    fit_review TEXT,
     FOREIGN KEY (brand_id) REFERENCES Brand(brand_id),
     FOREIGN KEY (category_id) REFERENCES Category(category_id)
 );
@@ -41,5 +42,6 @@ CREATE TABLE Measurement (
 CREATE TABLE AppUser (
     user_key INTEGER PRIMARY KEY,
     user_name VARCHAR(100),
-    user_address VARCHAR(200)
+    user_address VARCHAR(200),
+    email VARCHAR(255)
 );

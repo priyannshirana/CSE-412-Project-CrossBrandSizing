@@ -5,10 +5,15 @@ SELECT brand_name, website_url
 FROM Brand
 WHERE fit_tendency = 'Runs small';
 
--- show every size chart with its brand name
-SELECT Brand.brand_name, SizeChart.size_label, SizeChart.size_system
+-- show every size chart with its brand name (fit_review is nullable notes per size)
+SELECT Brand.brand_name, SizeChart.size_label, SizeChart.size_system, SizeChart.fit_review
 FROM SizeChart
 JOIN Brand ON SizeChart.brand_id = Brand.brand_id;
+
+-- AppUser rows including nullable email (no UNIQUE constraint yet)
+SELECT user_key, user_name, user_address, email
+FROM AppUser
+ORDER BY user_key;
 
 -- show size charts for tops only
 SELECT Brand.brand_name, SizeChart.size_label, SizeChart.size_system
