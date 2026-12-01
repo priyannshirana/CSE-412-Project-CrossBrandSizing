@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 8NsLH6BUmhNhXuryJf1cTT1adKgtyW3OZZaoTvdNB0XZjsKros4DhbyEnSphROl
+\restrict YYbN1Q3ideYumvkzBdQSIQHjQKqZKDXMnjWiey7AmGbs3ivVv707QMYRzgYNKwu
 
 -- Dumped from database version 16.16 (Debian 16.16-1.pgdg13+1)
 -- Dumped by pg_dump version 16.16 (Debian 16.16-1.pgdg13+1)
@@ -61,7 +61,8 @@ SET default_table_access_method = heap;
 CREATE TABLE public.appuser (
     user_key integer NOT NULL,
     user_name character varying(100),
-    user_address character varying(200)
+    user_address character varying(200),
+    email character varying(255)
 );
 
 
@@ -184,7 +185,8 @@ CREATE TABLE public.sizechart (
     size_system character varying(10),
     size_label character varying(10),
     brand_id integer,
-    category_id integer
+    category_id integer,
+    fit_review text
 );
 
 
@@ -192,10 +194,10 @@ CREATE TABLE public.sizechart (
 -- Data for Name: appuser; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.appuser (user_key, user_name, user_address) FROM stdin;
-1	test_user_alex	100 Example St, Tempe, AZ 85281
-2	test_user_jordan	200 Sample Ave, Phoenix, AZ 85004
-3	test_user_sam	300 Demo Rd, Mesa, AZ 85201
+COPY public.appuser (user_key, user_name, user_address, email) FROM stdin;
+1	test_user_alex	100 Example St, Tempe, AZ 85281	\N
+2	test_user_jordan	200 Sample Ave, Phoenix, AZ 85004	\N
+3	test_user_sam	300 Demo Rd, Mesa, AZ 85201	\N
 \.
 
 
@@ -440,75 +442,75 @@ COPY public.searchhistory (search_id, user_key, query_text, source_brand_id, tar
 -- Data for Name: sizechart; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.sizechart (size_chart_id, gender_or_fit, size_system, size_label, brand_id, category_id) FROM stdin;
-1	Men	Alpha	XS	1	1
-2	Men	Alpha	S	1	1
-3	Men	Alpha	M	1	1
-4	Men	Alpha	L	1	1
-5	Men	Alpha	XL	1	1
-6	Men	Alpha	XXL	1	1
-7	Men	Alpha	XS	1	2
-8	Men	Alpha	S	1	2
-9	Men	Alpha	M	1	2
-10	Men	Alpha	L	1	2
-11	Men	Alpha	XL	1	2
-12	Men	Alpha	XXL	1	2
-13	Men	Alpha	S	2	1
-14	Men	Alpha	M	2	1
-15	Men	Alpha	L	2	1
-16	Men	Alpha	XL	2	1
-17	Men	Alpha	XXL	2	1
-18	Men	Numeric	28	2	2
-19	Men	Numeric	30	2	2
-20	Men	Numeric	32	2	2
-21	Men	Numeric	34	2	2
-22	Men	Numeric	36	2	2
-23	Men	Numeric	38	2	2
-24	Men	Alpha	XS	3	1
-25	Men	Alpha	S	3	1
-26	Men	Alpha	M	3	1
-27	Men	Alpha	L	3	1
-28	Men	Alpha	XL	3	1
-29	Men	Alpha	XXL	3	1
-30	Men	Alpha	XS	3	2
-31	Men	Alpha	S	3	2
-32	Men	Alpha	M	3	2
-33	Men	Alpha	L	3	2
-34	Men	Alpha	XL	3	2
-35	Men	Alpha	XXL	3	2
-36	Men	Alpha	XS	5	1
-37	Men	Alpha	S	5	1
-38	Men	Alpha	M	5	1
-39	Men	Alpha	L	5	1
-40	Men	Alpha	XL	5	1
-41	Men	Alpha	XXL	5	1
-42	Men	Numeric	28	5	2
-43	Men	Numeric	29	5	2
-44	Men	Numeric	30	5	2
-45	Men	Numeric	31	5	2
-46	Men	Numeric	32	5	2
-47	Men	Numeric	33	5	2
-48	Men	Numeric	34	5	2
-49	Men	Numeric	36	5	2
-50	Men	Numeric	38	5	2
-51	Men	Alpha	XS	6	1
-52	Men	Alpha	S	6	1
-53	Men	Alpha	M	6	1
-54	Men	Alpha	L	6	1
-55	Men	Alpha	XL	6	1
-56	Men	Alpha	XXL	6	1
-57	Men	Alpha	XS	6	2
-58	Men	Alpha	S	6	2
-59	Men	Alpha	M	6	2
-60	Men	Alpha	L	6	2
-61	Men	Alpha	XL	6	2
-62	Men	Alpha	XXL	6	2
-63	Men	Alpha	XS	7	1
-64	Men	Alpha	S	7	1
-65	Men	Alpha	M	7	1
-66	Men	Alpha	L	7	1
-67	Men	Alpha	XL	7	1
-68	Men	Alpha	XXL	7	1
+COPY public.sizechart (size_chart_id, gender_or_fit, size_system, size_label, brand_id, category_id, fit_review) FROM stdin;
+1	Men	Alpha	XS	1	1	\N
+2	Men	Alpha	S	1	1	\N
+3	Men	Alpha	M	1	1	\N
+4	Men	Alpha	L	1	1	\N
+5	Men	Alpha	XL	1	1	\N
+6	Men	Alpha	XXL	1	1	\N
+7	Men	Alpha	XS	1	2	\N
+8	Men	Alpha	S	1	2	\N
+9	Men	Alpha	M	1	2	\N
+10	Men	Alpha	L	1	2	\N
+11	Men	Alpha	XL	1	2	\N
+12	Men	Alpha	XXL	1	2	\N
+13	Men	Alpha	S	2	1	\N
+14	Men	Alpha	M	2	1	\N
+15	Men	Alpha	L	2	1	\N
+16	Men	Alpha	XL	2	1	\N
+17	Men	Alpha	XXL	2	1	\N
+18	Men	Numeric	28	2	2	\N
+19	Men	Numeric	30	2	2	\N
+20	Men	Numeric	32	2	2	\N
+21	Men	Numeric	34	2	2	\N
+22	Men	Numeric	36	2	2	\N
+23	Men	Numeric	38	2	2	\N
+24	Men	Alpha	XS	3	1	\N
+25	Men	Alpha	S	3	1	\N
+26	Men	Alpha	M	3	1	\N
+27	Men	Alpha	L	3	1	\N
+28	Men	Alpha	XL	3	1	\N
+29	Men	Alpha	XXL	3	1	\N
+30	Men	Alpha	XS	3	2	\N
+31	Men	Alpha	S	3	2	\N
+32	Men	Alpha	M	3	2	\N
+33	Men	Alpha	L	3	2	\N
+34	Men	Alpha	XL	3	2	\N
+35	Men	Alpha	XXL	3	2	\N
+36	Men	Alpha	XS	5	1	\N
+37	Men	Alpha	S	5	1	\N
+38	Men	Alpha	M	5	1	\N
+39	Men	Alpha	L	5	1	\N
+40	Men	Alpha	XL	5	1	\N
+41	Men	Alpha	XXL	5	1	\N
+42	Men	Numeric	28	5	2	\N
+43	Men	Numeric	29	5	2	\N
+44	Men	Numeric	30	5	2	\N
+45	Men	Numeric	31	5	2	\N
+46	Men	Numeric	32	5	2	\N
+47	Men	Numeric	33	5	2	\N
+48	Men	Numeric	34	5	2	\N
+49	Men	Numeric	36	5	2	\N
+50	Men	Numeric	38	5	2	\N
+51	Men	Alpha	XS	6	1	\N
+52	Men	Alpha	S	6	1	\N
+53	Men	Alpha	M	6	1	\N
+54	Men	Alpha	L	6	1	\N
+55	Men	Alpha	XL	6	1	\N
+56	Men	Alpha	XXL	6	1	\N
+57	Men	Alpha	XS	6	2	\N
+58	Men	Alpha	S	6	2	\N
+59	Men	Alpha	M	6	2	\N
+60	Men	Alpha	L	6	2	\N
+61	Men	Alpha	XL	6	2	\N
+62	Men	Alpha	XXL	6	2	\N
+63	Men	Alpha	XS	7	1	\N
+64	Men	Alpha	S	7	1	\N
+65	Men	Alpha	M	7	1	\N
+66	Men	Alpha	L	7	1	\N
+67	Men	Alpha	XL	7	1	\N
+68	Men	Alpha	XXL	7	1	\N
 \.
 
 
@@ -523,7 +525,7 @@ SELECT pg_catalog.setval('public.fitreview_review_id_seq', 3, true);
 -- Name: searchhistory_search_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.searchhistory_search_id_seq', 2, true);
+SELECT pg_catalog.setval('public.searchhistory_search_id_seq', 5, true);
 
 
 --
@@ -718,5 +720,5 @@ ALTER TABLE ONLY public.sizechart
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 8NsLH6BUmhNhXuryJf1cTT1adKgtyW3OZZaoTvdNB0XZjsKros4DhbyEnSphROl
+\unrestrict YYbN1Q3ideYumvkzBdQSIQHjQKqZKDXMnjWiey7AmGbs3ivVv707QMYRzgYNKwu
 

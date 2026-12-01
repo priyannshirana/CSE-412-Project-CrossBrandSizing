@@ -103,17 +103,49 @@ def run_checks() -> int:
         assert len(charts) == 6, f"expected 6 adidas tops charts, got {len(charts)}"
         labels = {c["size_label"] for c in charts}
         assert labels == {"XS", "S", "M", "L", "XL", "XXL"}
+        assert "fit_review" in charts[0]
+        # Existing seed rows keep fit_review NULL for backward compatibility.
+        assert all(c.get("fit_review") is None for c in charts)
 
     def check_measurements() -> None:
         meas = db_queries.get_chest_waist_measurements("H&M", "M", "Tops", "Men")
         assert meas is not None
         assert meas["chest_min"] == 37.0
         assert meas["chest_max"] == 40.3
+        assert "fit_review" in meas
 
     def check_compare() -> None:
         rows = db_queries.compare_measurements_across_brands("M", "Tops", "Men")
         assert len(rows) >= 4
         assert all(r["category_name"] == "Tops" for r in rows)
+
+    def check_app_users_email_column() -> None:
+        users = db_queries.list_app_users()
+        assert len(users) == 3
+        assert all("email" in u for u in users)
+        # Seed users intentionally leave email NULL (no unique constraint yet).
+        assert all(u.get("email") is None for u in users)
+
+    def check_new_columns_nullable() -> None:
+        with db_cursor() as cur:
+            cur.execute(
+                """
+                SELECT column_name, is_nullable, data_type, character_maximum_length
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND (
+                    (table_name = 'appuser' AND column_name = 'email')
+                    OR (table_name = 'sizechart' AND column_name = 'fit_review')
+                  )
+                ORDER BY table_name, column_name
+                """
+            )
+            cols = {r["column_name"]: r for r in cur.fetchall()}
+            assert cols["email"]["is_nullable"] == "YES"
+            assert cols["email"]["data_type"] == "character varying"
+            assert cols["email"]["character_maximum_length"] == 255
+            assert cols["fit_review"]["is_nullable"] == "YES"
+            assert cols["fit_review"]["data_type"] == "text"
 
     for name, fn in [
         ("list_brands", check_brands),
@@ -121,6 +153,8 @@ def run_checks() -> int:
         ("get_size_charts (adidas tops)", check_size_charts),
         ("get_chest_waist_measurements (H&M M)", check_measurements),
         ("compare_measurements_across_brands (M tops)", check_compare),
+        ("list_app_users email column", check_app_users_email_column),
+        ("nullable email + fit_review columns", check_new_columns_nullable),
     ]:
         try:
             fn()

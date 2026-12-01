@@ -14,22 +14,28 @@ Python + PostgreSQL project that compares clothing sizes across brands using off
 |-------|---------|-----------|
 | `Brand` | Clothing brands + fit tendency | 6 |
 | `Category` | Tops / Bottoms | 2 |
-| `SizeChart` | Brand + category + gender + size label | 68 |
+| `SizeChart` | Brand + category + gender + size label (+ nullable `fit_review`) | 68 |
 | `MeasurementType` | Chest/Waist min/max | 6 |
 | `Measurement` | Numeric values (inches) | 172 |
-| `AppUser` | Placeholder users for login integration | 3 |
+| `AppUser` | Placeholder users for login integration (+ nullable `email`) | 3 |
 
-### Final-app tables (safe migration)
+### Final-app tables / additive migrations
 
 | Table | Purpose |
 |-------|---------|
 | `FitReview` | User fit feedback linked to `AppUser` + `Brand` |
 | `SearchHistory` | Saved queries / conversions linked to `AppUser` |
 
-Migration file: `migrations/001_add_fit_review_and_search_history.sql`  
-It uses `IF NOT EXISTS` / `WHERE NOT EXISTS` and does **not** delete or replace midterm data.
+Migration files:
 
-`AppUser` is intentionally left as the midterm schema (`user_key`, `user_name`, `user_address`). Do **not** add a second authentication schema here — the login teammate should extend or use `AppUser` and pass `user_key` into `save_search_history` / `add_fit_review`.
+- `migrations/001_add_fit_review_and_search_history.sql` — creates `FitReview` / `SearchHistory`
+- `migrations/002_add_appuser_email_and_sizechart_fit_review.sql` — adds nullable `AppUser.email` and `SizeChart.fit_review`
+
+They use `IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS` and do **not** delete or replace midterm data. Seed rows leave `email` and `fit_review` as `NULL` for backward compatibility. A `UNIQUE` constraint on email is intentionally deferred until account requirements are finalized.
+
+`AppUser` remains the shared login table (`user_key`, `user_name`, `user_address`, `email`). Do **not** add a second authentication schema here — the login teammate should use `AppUser` and pass `user_key` into `save_search_history` / `add_fit_review`.
+
+Note: `SizeChart.fit_review` is optional free-text notes on a size chart row. The separate `FitReview` table stores user-submitted fit feedback.
 
 ---
 
@@ -134,6 +140,7 @@ Import from `db_queries` (which uses `database.py` under the hood):
 from db_queries import (
     list_brands,
     list_categories,
+    list_app_users,
     get_size_charts,
     get_chest_waist_measurements,
     compare_measurements_across_brands,
@@ -231,10 +238,12 @@ Do **not** commit dump files that contain production credentials or private user
 ```
 schema.sql / data.sql / queries.sql / demo.sql
 migrations/001_add_fit_review_and_search_history.sql
+migrations/002_add_appuser_email_and_sizechart_fit_review.sql
 database.py          # DATABASE_URL + psycopg connection helpers
 db_queries.py        # parameterized query / conversion API
 init_db.py           # safe import + migrations
 verify_db.py         # automated checks
+database_dump.sql    # real pg_dump of the populated database
 requirements.txt
 .env.example
 README.md

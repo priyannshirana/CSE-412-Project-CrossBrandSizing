@@ -43,6 +43,19 @@ def list_categories() -> list[dict[str, Any]]:
         return list(cur.fetchall())
 
 
+def list_app_users() -> list[dict[str, Any]]:
+    """Return AppUser rows including nullable email (no auth logic here)."""
+    with db_cursor() as cur:
+        cur.execute(
+            """
+            SELECT user_key, user_name, user_address, email
+            FROM AppUser
+            ORDER BY user_key
+            """
+        )
+        return list(cur.fetchall())
+
+
 def get_size_charts(
     brand_name: Optional[str] = None,
     category_name: Optional[str] = None,
@@ -81,7 +94,8 @@ def get_size_charts(
                 c.category_name,
                 sc.gender_or_fit,
                 sc.size_system,
-                sc.size_label
+                sc.size_label,
+                sc.fit_review
             FROM SizeChart sc
             JOIN Brand b ON sc.brand_id = b.brand_id
             JOIN Category c ON sc.category_id = c.category_id
@@ -137,6 +151,7 @@ def get_chest_waist_measurements(
         "size_system": chart["size_system"],
         "size_label": chart["size_label"],
         "size_chart_id": chart["size_chart_id"],
+        "fit_review": chart.get("fit_review"),
         "unit": rows[0]["unit"] if rows else None,
         "chest_min": None,
         "chest_max": None,
@@ -375,6 +390,7 @@ def get_fit_reviews(
             SELECT
                 fr.review_id,
                 u.user_name,
+                u.email,
                 b.brand_name,
                 c.category_name,
                 fr.size_label,
@@ -527,6 +543,7 @@ def get_search_history(
                     sh.search_id,
                     sh.user_key,
                     u.user_name,
+                    u.email,
                     sh.query_text,
                     sb.brand_name AS source_brand,
                     tb.brand_name AS target_brand,
@@ -554,6 +571,7 @@ def get_search_history(
                 sh.search_id,
                 sh.user_key,
                 u.user_name,
+                u.email,
                 sh.query_text,
                 sb.brand_name AS source_brand,
                 tb.brand_name AS target_brand,
