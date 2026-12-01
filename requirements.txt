@@ -1,0 +1,8 @@
+# Database layer (CSE 412 Cross-Brand Sizing)
+psycopg[binary]>=3.1,<4
+python-dotenv>=1.0,<2
+
+# Teammates: add Streamlit / AI-agent packages below without removing the lines above.
+# Example (uncomment when the frontend/agent are ready):
+# streamlit>=1.28
+# openai>=1.0
