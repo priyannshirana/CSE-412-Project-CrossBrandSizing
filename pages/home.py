@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from common import BRANDS, is_logged_in, show_top_bar
+from common import get_brands, is_logged_in, show_top_bar
 
 show_top_bar(current_page="Home")
 
@@ -25,7 +25,6 @@ with st.container(horizontal=True, horizontal_alignment="center"):
             st.switch_page("pages/find_your_size.py")
         else:
             st.switch_page("pages/login.py")
-    # TODO: switch_page to the Browse page once a teammate adds it
     if st.button("Browse size charts"):
         st.switch_page("pages/browse_size_charts.py")
 
@@ -75,5 +74,5 @@ st.divider()
 # Brands we have size charts for
 st.caption("Size charts for")
 with st.container(horizontal=True, horizontal_alignment="distribute"):
-    for brand in BRANDS:
+    for brand in get_brands():
         st.markdown(f"##### {brand}", anchors=False)

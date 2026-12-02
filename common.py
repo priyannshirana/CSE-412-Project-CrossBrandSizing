@@ -2,17 +2,17 @@
 
 import streamlit as st
 
-# Brands and how they fit (same as the Brand table in data.sql)
-# TODO: load these from the Brand table once the database is connected
-BRAND_FITS = [
-    ("H&M", "True to size"),
-    ("Zara", "Runs small"),
-    ("UNIQLO", "True to size"),
-    ("Levi's", "True to size"),
-    ("Gap", "True to size"),
-    ("adidas", "True to size"),
-]
-BRANDS = [brand for brand, fit in BRAND_FITS]
+from db_queries import list_brands
+
+
+@st.cache_data(ttl=600)
+def get_brand_fits():
+    # Brands and how they fit, from the Brand table
+    return [(row["brand_name"], row["fit_tendency"] or "True to size") for row in list_brands()]
+
+
+def get_brands():
+    return [brand for brand, fit in get_brand_fits()]
 
 
 def is_logged_in():
@@ -45,7 +45,6 @@ def show_top_bar(current_page=""):
 
 
 def show_app_links(current_page):
-    # TODO: switch_page to Browse, Compare and History once a teammate adds them
     for page_name in ["Ask", "Browse", "Compare", "History"]:
         if page_name == current_page:
             # The page we are on is shown in the accent color instead of as a button
@@ -58,7 +57,7 @@ def show_app_links(current_page):
             elif page_name == "Compare":
                 st.switch_page("pages/compare_brands.py")
             elif page_name == "History":
-                            st.switch_page("pages/search_history.py")
+                st.switch_page("pages/search_history.py")
 
 
 def show_profile_menu():

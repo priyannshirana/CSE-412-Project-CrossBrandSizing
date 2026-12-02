@@ -84,11 +84,21 @@ for row in chart:
         )
 
 if table_data:
-    st.dataframe(table_data, use_container_width=True, hide_index=True)
+    st.dataframe(table_data, width="stretch", hide_index=True)
 else:
     st.info("No size chart is available for this brand and category.")
 
 st.subheader("Fit reviews", anchor=False)
 
-# TODO: connect the FitReview table to get data
-st.caption("Fit reviews will be here once we have them.")
+reviews = get_fit_reviews(brand_name=brand, category_name=category)
+
+if reviews:
+    for review in reviews:
+        with st.container(border=True):
+            st.markdown(f"**Size {review['size_label']}** · :primary[{review['fit_rating']}]")
+            if review["review_text"]:
+                st.write(review["review_text"])
+            reviewer = review["user_name"] or "Anonymous"
+            st.caption(f"{reviewer} · {review['created_at']:%b %d, %Y}")
+else:
+    st.caption("No fit reviews for this brand and category yet.")

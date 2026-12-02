@@ -1,24 +1,17 @@
 # Find Your Size page: the chat where users ask sizing questions.
-# TODO: replace get_answer() with the Gemini agent that picks a tool and runs SQL.
+# The Gemini agent (agent.py) picks a tool, runs SQL, and writes the answer.
 
 import streamlit as st
 
-from common import BRAND_FITS, is_logged_in, show_top_bar
+from agent import ask
+from common import get_brand_fits, is_logged_in, show_top_bar
 
 # Only logged-in users (or guests who chose to continue) can use the chat
 if not is_logged_in():
     st.switch_page("pages/login.py")
 
 
-def get_answer(question):
-    # Placeholder until the Gemini agent and database tools are connected
-    return (
-        "Thanks for asking! The sizing assistant isn't connected to the database yet, "
-        f'so I can\'t answer "{question}" right now.'
-    )
-
-
-def show_message(role, content):
+def show_message(role, content, rows=None):
     # Same chat look as the example on the landing page
     if role == "user":
         avatar = ":material/person:"
@@ -26,6 +19,9 @@ def show_message(role, content):
         avatar = ":material/checkroom:"
     with st.chat_message(role, avatar=avatar):
         st.write(content)
+        # The size chart rows the answer came from
+        if rows:
+            st.dataframe(rows, width="stretch", hide_index=True)
 
 
 show_top_bar(current_page="Ask")
@@ -45,7 +41,7 @@ with chat_column:
         st.session_state["messages"] = []
 
     for message in st.session_state["messages"]:
-        show_message(message["role"], message["content"])
+        show_message(message["role"], message["content"], message.get("rows"))
 
     # Example questions the user can click instead of typing
     suggestions = [
@@ -69,8 +65,9 @@ with info_column:
         st.caption("How each brand fits, from our fit reviews")
         # Show the user's preferred brands first, marked with a star
         preferred = st.session_state["user"]["preferred_brands"]
-        my_brands = [(brand, fit) for brand, fit in BRAND_FITS if brand in preferred]
-        other_brands = [(brand, fit) for brand, fit in BRAND_FITS if brand not in preferred]
+        brand_fits = get_brand_fits()
+        my_brands = [(brand, fit) for brand, fit in brand_fits if brand in preferred]
+        other_brands = [(brand, fit) for brand, fit in brand_fits if brand not in preferred]
         sorted_brands = my_brands + other_brands
         for brand, fit in sorted_brands:
             # One row per brand: name on the left, fit on the right
@@ -92,7 +89,12 @@ if "pending_question" in st.session_state:
     question = st.session_state.pop("pending_question")
 
 if question:
+    # Earlier messages give the agent context for follow-up questions
+    history = [{"role": m["role"], "content": m["content"]} for m in st.session_state["messages"]]
     st.session_state["messages"].append({"role": "user", "content": question})
-    answer = get_answer(question)
-    st.session_state["messages"].append({"role": "assistant", "content": answer})
+    with st.spinner("Checking the size charts..."):
+        result = ask(question, user_key=st.session_state["user"]["user_key"], history=history)
+    st.session_state["messages"].append(
+        {"role": "assistant", "content": result["answer"], "rows": result["rows"]}
+    )
     st.rerun()

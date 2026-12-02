@@ -2,55 +2,106 @@
 
 import streamlit as st
 from common import show_top_bar
+from db_queries import list_categories, get_size_charts, compare_measurements_across_brands
+
+def format_range(min_value, max_value):
+    """Format a measurement range in inches."""
+    if min_value is None or max_value is None:
+        return "---"
+
+    if min_value == max_value:
+        return f"{min_value:g} in"
+
+    return f"{min_value:g}-{max_value:g} in"
+
+def fit_for_user(min_value, max_value, user_value):
+    """Say how a brand's range compares to the user's own measurement."""
+    if min_value is None or max_value is None:
+        return "---"
+
+    if user_value < min_value:
+        return "Too big"
+
+    if user_value > max_value:
+        return "Too small"
+
+    return "Fits you"
 
 show_top_bar(current_page="Compare")
 
 st.title("Compare brands", anchor=False)
-st.write("See how one measurement for the same size across every brand.")
+st.write("See how one measurement for the same size changes across every brand.")
 
 # Filters
-measurement_col, size_col, unit_col = st.columns(3)
+category_col, measurement_col, size_col, user_col = st.columns(4)
+
+with category_col:
+    category = st.selectbox(
+        "Category",
+        [row["category_name"] for row in list_categories()],
+    )
 
 with measurement_col:
+    # Bottoms only have waist measurements in the database
+    if category == "Tops":
+        measurement_options = ["Chest", "Waist"]
+    else:
+        measurement_options = ["Waist"]
+
     measurement = st.selectbox(
         "Measurement",
-        ["Chest", "Waist", "Hips"],
+        measurement_options,
     )
 
 with size_col:
+    # Every size label used in this category, in size chart order
+    size_options = []
+    for row in get_size_charts(category_name = category, gender_or_fit = "Men"):
+        if row["size_label"] not in size_options:
+            size_options.append(row["size_label"])
+
     size = st.selectbox(
-        "Size", 
-        ["XS", "S", "M", "L", "XL", "XXL"],
-        index = 2, 
+        "Size",
+        size_options,
+        index = size_options.index("M") if "M" in size_options else 0,
     )
 
-with unit_col:
-    user_measurement = st.text_input(
-        f"Your {measurement.lower()} (optional)",
-        placeholder = "38 in",
+with user_col:
+    user_measurement = st.number_input(
+        f"Your {measurement.lower()} in inches (optional)",
+        min_value = 0.0,
+        value = None,
+        step = 0.5,
+        placeholder = "38",
     )
 
 st.space("small")
 
-# Temp sample data
-# TODO: load the comparison data from the database once the tools are connected
-comparison_data = [
-    {"Brand": "H&M", "Measurement": "38 in"},
-    {"Brand": "Zara", "Measurement": "39 in"},
-    {"Brand": "UNIQLO", "Measurement": "38.5 in"},
-    {"Brand": "Levi's", "Measurement": "40 in"},
-    {"Brand": "Gap", "Measurement": "39.5 in"},
-    {"Brand": "adidas", "Measurement": "40.5 in"},
-]
+# Load the comparison data from database
+rows = compare_measurements_across_brands(size_label = size, category_name = category)
+
+key = measurement.lower()
+comparison_data = []
+
+for row in rows:
+    min_value = row[f"{key}_min"]
+    max_value = row[f"{key}_max"]
+
+    table_row = {"Brand": row["brand_name"], measurement: format_range(min_value, max_value)}
+
+    if user_measurement is not None:
+        table_row["For you"] = fit_for_user(min_value, max_value, user_measurement)
+
+    comparison_data.append(table_row)
 
 with st.container(border=True):
     st.subheader(f"{measurement}, size {size}", anchor=False)
 
-    st.dataframe(
-        comparison_data,
-        use_container_width = True,
-        hide_index = True,
-    )
-
-    # TODO: remove once real values are added from db
-    st.caption("Sample values for mockup.")
+    if comparison_data:
+        st.dataframe(
+            comparison_data,
+            width = "stretch",
+            hide_index = True,
+        )
+    else:
+        st.info(f"No brand has a size {size} in {category.lower()}.")
