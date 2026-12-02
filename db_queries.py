@@ -107,6 +107,66 @@ def get_size_charts(
         return list(cur.fetchall())
 
 
+def get_full_size_chart(
+        brand_name: str,
+        category_name: str,
+        gender_or_fit: str = "Men",
+) -> list[dict[str, Any]]:
+    """
+    Return the complete size chart for one brand/category/gender,
+    including the chest and waist measurement ranges.
+    """
+    with db_cursor() as cur:
+        cur.execute(
+            """
+            SELECT
+                sc.size_chart_id,
+                sc.size_label,
+                sc.size_system,
+                b.brand_name,
+                b.fit_tendency,
+                c.category_name,
+                sc.gender_or_fit,
+                MAX(CASE WHEN mt.measurement_type_name = 'Chest (min)' THEN m.value END) AS chest_min,
+                MAX(CASE WHEN mt.measurement_type_name = 'Chest (max)' THEN m.value END) AS chest_max,
+                MAX(CASE WHEN mt.measurement_type_name = 'Waist (min)' THEN m.value END) AS waist_min,
+                MAX(CASE WHEN mt.measurement_type_name = 'Waist (max)' THEN m.value END) AS waist_max,
+                MAX(m.unit) as unit
+                FROM SizeChart sc
+                JOIN Brand b
+                    ON sc.brand_id = b.brand_id
+                JOIN Category c 
+                    ON sc.category_id = c.category_id
+                LEFT JOIN Measurement m
+                    ON m.size_chart_id = sc.size_chart_id 
+                LEFT JOIN MeasurementType mt
+                    ON m.measurement_type_id = mt.measurement_type_id
+                WHERE LOWER (b.brand_name) = LOWER(%s)
+                    AND LOWER(c.category_name) = LOWER(%s)
+                    AND LOWER(sc.gender_or_fit) = LOWER(%s)
+                GROUP BY sc.size_chart_id, sc.size_label, sc.size_system, 
+                        b.brand_name, b.fit_tendency, c.category_name, sc.gender_or_fit
+                ORDER BY sc.size_chart_id
+                """,
+                (brand_name, category_name, gender_or_fit)
+        )
+
+        rows = cur.fetchall()
+
+    results = []
+
+    for row in rows:
+        row = dict(row)
+
+        for key in ("chest_min", "chest_max", "waist_min", "waist_max"):
+            if row[key] is not None:
+                row[key] = float(row[key])
+
+        results.append(row)
+
+    return results    
+
+
 def get_chest_waist_measurements(
     brand_name: str,
     size_label: str,

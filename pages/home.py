@@ -27,7 +27,7 @@ with st.container(horizontal=True, horizontal_alignment="center"):
             st.switch_page("pages/login.py")
     # TODO: switch_page to the Browse page once a teammate adds it
     if st.button("Browse size charts"):
-        st.toast("The Browse page is coming soon.")
+        st.switch_page("pages/browse_size_charts.py")
 
 st.space("medium")
 

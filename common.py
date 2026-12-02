@@ -53,8 +53,12 @@ def show_app_links(current_page):
         elif st.button(page_name, type="tertiary"):
             if page_name == "Ask":
                 st.switch_page("pages/find_your_size.py")
-            else:
-                st.toast(f"The {page_name} page is coming soon.")
+            elif page_name == "Browse":
+                st.switch_page("pages/browse_size_charts.py")
+            elif page_name == "Compare":
+                st.switch_page("pages/compare_brands.py")
+            elif page_name == "History":
+                            st.switch_page("pages/search_history.py")
 
 
 def show_profile_menu():
