@@ -12,12 +12,17 @@ if not is_logged_in():
 
 
 def show_message(role, content, rows=None):
-    # Same chat look as the example on the landing page
+    # Same chat look as the example on the landing page:
+    # the user's messages on the right, NoGuess answers on the left
     if role == "user":
-        avatar = ":material/person:"
-    else:
-        avatar = ":material/checkroom:"
-    with st.chat_message(role, avatar=avatar):
+        # width="content" makes the bubble only as wide as the text,
+        # so the right-aligned container can push it to the right edge
+        with st.container(horizontal_alignment="right"):
+            with st.chat_message(role, avatar=":material/person:", width="content"):
+                st.write(content)
+        return
+
+    with st.chat_message(role, avatar=":material/checkroom:"):
         st.write(content)
         # The size chart rows the answer came from, with readable column names
         # (fit_tendency becomes "Fit tendency")

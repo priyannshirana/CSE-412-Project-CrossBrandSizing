@@ -33,8 +33,10 @@ st.space("medium")
 # Example chat so visitors can see what the app does
 with st.container(horizontal=True, horizontal_alignment="center"):
     with st.container(border=True, width=760):
-        with st.chat_message("user", avatar=":material/person:"):
-            st.write("I'm a medium at UNIQLO. What should I get at Zara?")
+        # The user's message on the right, like the Ask page
+        with st.container(horizontal_alignment="right"):
+            with st.chat_message("user", avatar=":material/person:", width="content"):
+                st.write("I'm a medium at UNIQLO. What should I get at Zara?")
         with st.chat_message("assistant", avatar=":material/checkroom:"):
             st.write(
                 "Get a **M**. It's within an inch of your UNIQLO M. "

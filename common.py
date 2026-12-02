@@ -6,6 +6,7 @@ from db_queries import get_full_size_chart, get_size_charts, list_brands, list_c
 
 # Pages in the top bar, in order: (label, file)
 APP_PAGES = [
+    ("Home", "pages/home.py"),
     ("Ask", "pages/find_your_size.py"),
     ("Browse", "pages/browse_size_charts.py"),
     ("Compare", "pages/compare_brands.py"),

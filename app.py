@@ -5,6 +5,18 @@ import streamlit as st
 
 st.set_page_config(page_title="NoGuess", page_icon="👕", layout="wide")
 
+# Streamlit always puts a chat avatar before the text. For the user's messages,
+# flip the order so the person icon comes after the text, like a typical chat.
+st.html(
+    """
+    <style>
+    [data-testid="stChatMessage"]:has([aria-label="Chat message from user"]) {
+        flex-direction: row-reverse;
+    }
+    </style>
+    """
+)
+
 # Every page in the app. To add a page, create its file in pages/ and add it here.
 pages = [
     st.Page("pages/home.py", title="NoGuess", default=True),
