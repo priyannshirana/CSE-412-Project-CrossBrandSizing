@@ -1,8 +1,8 @@
 # Compare Brands page: see how measurements change across brands.
 
 import streamlit as st
-from common import show_top_bar
-from db_queries import list_categories, get_size_charts, compare_measurements_across_brands
+from common import load_categories, load_size_labels, show_top_bar
+from db_queries import compare_measurements_across_brands
 
 def format_range(min_value, max_value):
     """Format a measurement range in inches."""
@@ -38,7 +38,7 @@ category_col, measurement_col, size_col, user_col = st.columns(4)
 with category_col:
     category = st.selectbox(
         "Category",
-        [row["category_name"] for row in list_categories()],
+        [row["category_name"] for row in load_categories()],
     )
 
 with measurement_col:
@@ -55,10 +55,7 @@ with measurement_col:
 
 with size_col:
     # Every size label used in this category, in size chart order
-    size_options = []
-    for row in get_size_charts(category_name = category, gender_or_fit = "Men"):
-        if row["size_label"] not in size_options:
-            size_options.append(row["size_label"])
+    size_options = load_size_labels(category)
 
     size = st.selectbox(
         "Size",

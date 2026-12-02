@@ -4,7 +4,7 @@
 import streamlit as st
 
 from agent import ask
-from common import get_brand_fits, is_logged_in, show_top_bar
+from common import fit_badge, get_brand_fits, is_logged_in, show_top_bar
 
 # Only logged-in users (or guests who chose to continue) can use the chat
 if not is_logged_in():
@@ -19,9 +19,14 @@ def show_message(role, content, rows=None):
         avatar = ":material/checkroom:"
     with st.chat_message(role, avatar=avatar):
         st.write(content)
-        # The size chart rows the answer came from
+        # The size chart rows the answer came from, with readable column names
+        # (fit_tendency becomes "Fit tendency")
         if rows:
-            st.dataframe(rows, width="stretch", hide_index=True)
+            readable_rows = [
+                {key.replace("_", " ").capitalize(): value for key, value in row.items()}
+                for row in rows
+            ]
+            st.dataframe(readable_rows, width="stretch", hide_index=True)
 
 
 show_top_bar(current_page="Ask")
@@ -40,8 +45,11 @@ with chat_column:
     if "messages" not in st.session_state:
         st.session_state["messages"] = []
 
-    for message in st.session_state["messages"]:
-        show_message(message["role"], message["content"], message.get("rows"))
+    # The conversation goes in its own container so a new question can be added to it later
+    thread = st.container()
+    with thread:
+        for message in st.session_state["messages"]:
+            show_message(message["role"], message["content"], message.get("rows"))
 
     # Example questions the user can click instead of typing
     suggestions = [
@@ -70,17 +78,13 @@ with info_column:
         other_brands = [(brand, fit) for brand, fit in brand_fits if brand not in preferred]
         sorted_brands = my_brands + other_brands
         for brand, fit in sorted_brands:
-            # One row per brand: name on the left, fit on the right
-            with st.container(horizontal=True, horizontal_alignment="distribute"):
+            # One row per brand: name on the left, fit badge on the right
+            with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
                 if brand in preferred:
                     st.markdown(f"**{brand}** :primary[:material/star:]")
                 else:
                     st.markdown(f"**{brand}**")
-                if fit == "True to size":
-                    st.markdown(f":gray[{fit}]")
-                else:
-                    # Highlight brands that don't fit true to size
-                    st.markdown(f":primary[**{fit}**]")
+                st.markdown(fit_badge(fit))
 
 question = typed_question or clicked_question
 
@@ -92,8 +96,13 @@ if question:
     # Earlier messages give the agent context for follow-up questions
     history = [{"role": m["role"], "content": m["content"]} for m in st.session_state["messages"]]
     st.session_state["messages"].append({"role": "user", "content": question})
-    with st.spinner("Checking the size charts..."):
-        result = ask(question, user_key=st.session_state["user"]["user_key"], history=history)
+
+    # Show the question right away, with a spinner where the answer will go
+    with thread:
+        show_message("user", question)
+        with st.chat_message("assistant", avatar=":material/checkroom:"):
+            with st.spinner("Checking the size charts..."):
+                result = ask(question, user_key=st.session_state["user"]["user_key"], history=history)
     st.session_state["messages"].append(
         {"role": "assistant", "content": result["answer"], "rows": result["rows"]}
     )

@@ -1,22 +1,58 @@
 [theme]
 base = "light"
-primaryColor = "#C62755"
-backgroundColor = "#FFF7EC"
-secondaryBackgroundColor = "#FFFCF7"
-textColor = "#2B2620"
-linkColor = "#2B2620"
+# Palette: Transparent Yellow #f9f7e9, Sceptre Red #4D0E12, Cerulean #A5BCD6,
+# Potting Soil #4A2E27, Java Brown #231815.
+# Lighter and darker shades below are mixed from these five.
+
+# Sceptre Red: the NoGuess name, buttons, links and the page you're on
+primaryColor = "#4D0E12"
+# Transparent Yellow page, with a lighter yellow for inputs and tables
+backgroundColor = "#f9f7e9"
+secondaryBackgroundColor = "#FBF8E6"
+# Java Brown text
+textColor = "#231815"
+linkColor = "#4D0E12"
 linkUnderline = false
-# Deep teal, only used for the NoGuess name in the top bar
-blueColor = "#0F7C76"
-blueTextColor = "#0F7C76"
-# Space above the top bar
-paddingTop = "0.5rem"
-borderColor = "#E6D9C4"
+# Potting Soil, faded into the yellow, for borders and gray text
+borderColor = "#DDD2A8"
+grayColor = "#8A7566"
+grayTextColor = "#6E5A4F"
 showWidgetBorder = true
 baseRadius = "0.75rem"
+
+# Cerulean is the complementary color to Sceptre Red.
+# blue: st.info boxes
+blueColor = "#5F7FA6"
+blueTextColor = "#2F4A6B"
+blueBackgroundColor = "#DCE5EF"
+# green: good news, like "True to size" and "Fits you" (shown in Cerulean)
+greenColor = "#5F7FA6"
+greenTextColor = "#2F4A6B"
+greenBackgroundColor = "#DCE5EF"
+# orange: fit warnings, like "Runs small" and "Runs large" (shown in Sceptre Red)
+orangeColor = "#4D0E12"
+orangeTextColor = "#4D0E12"
+orangeBackgroundColor = "#EBD5CC"
+# red: errors, also Sceptre Red
+redColor = "#4D0E12"
+redTextColor = "#4D0E12"
+redBackgroundColor = "#EBD5CC"
+
+# Size chart table headers in Cerulean so tables stand out from the page
+dataframeHeaderBackgroundColor = "#D3DEEB"
+dataframeHeaderTextColor = "#231815"
+
+# Space above the top bar
+paddingTop = "0.5rem"
+
+# DM Sans for text, Fraunces (a serif, like the palette card) for headings
 font = "DM Sans:https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
-headingFontWeights = [700, 700, 700, 700, 700, 700]
-headingFontSizes = ["3.25rem", "2rem", "1.4rem", "1.15rem", "1rem", "0.9rem"]
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2.75rem", "1.9rem", "1.35rem", "1.15rem", "1rem", "0.9rem"]
 
 [client]
 toolbarMode = "minimal"
+# We draw our own top bar, so never show Streamlit's page list in a sidebar.
+# Without this, the pages/ folder makes a sidebar flash in while a page loads.
+showSidebarNavigation = false
