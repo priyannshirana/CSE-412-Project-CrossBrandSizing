@@ -1,4 +1,4 @@
-# CSE 412 — Cross-Brand Sizing
+ # CSE 412 — Cross-Brand Sizing
 
 Python + PostgreSQL project that compares clothing sizes across brands using official size-chart measurements.
 
@@ -129,6 +129,36 @@ streamlit run app.py
 ```
 
 The app should read `DATABASE_URL` the same way `database.py` does (via `.env` / environment variables). Do not hardcode credentials in Streamlit code.
+
+---
+
+## Troubleshooting
+
+### `ImportError: cannot import name 'genai' from 'google' (unknown location)`
+
+The `google-genai` package is missing from the Python environment Streamlit is running in. Common causes:
+
+- `requirements.txt` was not re-installed after pulling (the Gemini agent added `google-genai`).
+- The wrong package was installed. `google` and `google-generativeai` do **not** provide `from google import genai`.
+- `pip` and `streamlit` point at different Python installs (common on Windows, or when the venv is not activated).
+
+Fix, from the project folder with the venv activated:
+
+```bash
+python -m pip uninstall -y google google-generativeai
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Using `python -m` for both commands makes sure they use the same Python.
+
+If it still fails, check which Python is running and whether it can see the package:
+
+```bash
+python -c "import sys; print(sys.executable); from google import genai; print(genai.__file__)"
+```
+
+If that command succeeds but the app still errors, Streamlit is running under a different Python. Start it with `python -m streamlit run app.py`.
 
 ---
 
