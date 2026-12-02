@@ -131,7 +131,7 @@ def get_full_size_chart(
                 MAX(CASE WHEN mt.measurement_type_name = 'Chest (max)' THEN m.value END) AS chest_max,
                 MAX(CASE WHEN mt.measurement_type_name = 'Waist (min)' THEN m.value END) AS waist_min,
                 MAX(CASE WHEN mt.measurement_type_name = 'Waist (max)' THEN m.value END) AS waist_max,
-                MAX(m.unit) as unit,
+                MAX(m.unit) as unit
                 FROM SizeChart sc
                 JOIN Brand b
                     ON sc.brand_id = b.brand_id

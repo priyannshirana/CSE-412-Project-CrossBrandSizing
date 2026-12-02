@@ -49,13 +49,13 @@ with category_col:
     category = st.selectbox("Category", category_names)
 
 with unit_col:
-    unit = st.radio("Unit", ["in", "cm"], horizontal = True, label_visibility = "collapsed")
+    unit = st.segmented_control("Units", options=["in", "cm"], default="in")
 
 st.space("small")
 
 # Find information about selected brand
 selected_brand = next(
-    row for rows in brands
+    row for row in brands
     if row["brand_name"] == brand
 )
 
@@ -92,33 +92,3 @@ st.subheader("Fit reviews", anchor=False)
 
 # TODO: connect the FitReview table to get data
 st.caption("Fit reviews will be here once we have them.")
-
-"""
-st.subheader(f"{brand} {category.lower()}", anchor=False)
-
-if brand == "Zara":
-    st.caption("Runs small")
-
-sample_chart = [
-    {"Size": "XS", "Chest": "34 in", "Waist": "28 in", "Hips": "34 in"},
-    {"Size": "S", "Chest": "36 in", "Waist": "30 in", "Hips": "36 in"},
-    {"Size": "M", "Chest": "39 in", "Waist": "33 in", "Hips": "39 in"},
-    {"Size": "L", "Chest": "41 in", "Waist": "35 in", "Hips": "41 in"},
-    {"Size": "XL", "Chest": "44 in", "Waist": "38 in", "Hips": "44 in"},
-    {"Size": "XXL", "Chest": "47 in", "Waist": "41 in", "Hips": "47 in"},
-]
-
-st.dataframe(
-    sample_chart, 
-    use_container_width = True,
-    hide_index = True,
-)
-
-st.subheader("Fit reviews", anchor=False)
-
-with st.container(border=True):
-    st.write("Runs small, I sized up one. [sample review]")
-
-with st.container(border=True):
-    st.write("Shoulders are narrow compared to UNIQLO. [sample review]")
-"""
