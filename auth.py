@@ -79,3 +79,37 @@ def log_in(email, password):
         return None, "Wrong email or password."
 
     return user_from_row(row), None
+
+
+def update_profile(user_key, name, email, address):
+    name = str(name).strip()
+    email = str(email).strip().lower()
+    address = str(address).strip()
+    if name == "" or email == "":
+        return None, "Name and email can't be empty."
+    if "@" not in email:
+        return None, "Please enter a real email."
+
+    with db_cursor(commit=True) as cur:
+        cur.execute(
+            "SELECT user_key FROM AppUser WHERE LOWER(email) = %s AND user_key <> %s",
+            (email, user_key),
+        )
+        existing = cur.fetchone()
+        if existing is not None:
+            return None, "Another account already uses that email."
+
+        cur.execute(
+            """
+            UPDATE AppUser
+            SET user_name = %s, email = %s, user_address = %s
+            WHERE user_key = %s
+            RETURNING user_key, user_name, user_address, email
+            """,
+            (name, email, address, user_key),
+        )
+        updated_row = cur.fetchone()
+
+    if updated_row is None:
+        return None, "Couldn't find your account."
+    return user_from_row(updated_row), None

@@ -1,10 +1,11 @@
 # Profile page: personal details and preferred brands.
-# For now the details are only kept in st.session_state.
-# TODO: save these to the AppUser table once the database is connected.
+# Name, email and address are saved in the AppUser table.
+# Preferred brands have no column in the database yet, so they are only kept in st.session_state.
 
 import streamlit as st
 
-from common import BRANDS, is_logged_in, show_top_bar
+from auth import update_profile
+from common import get_brands, is_logged_in, show_top_bar
 
 if not is_logged_in():
     st.switch_page("pages/login.py")
@@ -17,7 +18,7 @@ with st.container(horizontal=True, horizontal_alignment="center"):
     with st.container(width=640):
         st.title("Your profile", anchor=False)
 
-        if user["name"] == "Guest":
+        if user["user_key"] is None:
             # Guests have no account, so there is nothing to save yet
             st.info("You're using NoGuess as a guest. Create an account to save your details.")
             if st.button("Create an account", type="primary"):
@@ -37,7 +38,7 @@ with st.container(horizontal=True, horizontal_alignment="center"):
                 st.caption("We'll show these brands first when you ask about sizes.")
                 preferred_brands = st.multiselect(
                     "Preferred brands",
-                    BRANDS,
+                    get_brands(),
                     default=user["preferred_brands"],
                     label_visibility="collapsed",
                     placeholder="Choose brands",
@@ -46,11 +47,10 @@ with st.container(horizontal=True, horizontal_alignment="center"):
                 saved = st.form_submit_button("Save changes", type="primary")
 
             if saved:
-                if name == "" or email == "":
-                    st.error("Name and email can't be empty.")
+                updated_user, error = update_profile(user["user_key"], name, email, address)
+                if error:
+                    st.error(error)
                 else:
-                    user["name"] = name
-                    user["email"] = email
-                    user["address"] = address
-                    user["preferred_brands"] = preferred_brands
+                    updated_user["preferred_brands"] = preferred_brands
+                    st.session_state["user"] = updated_user
                     st.success("Your profile is saved.")

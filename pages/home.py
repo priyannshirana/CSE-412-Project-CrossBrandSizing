@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from common import BRANDS, is_logged_in, show_top_bar
+from common import get_brands, is_logged_in, show_top_bar
 
 show_top_bar(current_page="Home")
 
@@ -25,17 +25,18 @@ with st.container(horizontal=True, horizontal_alignment="center"):
             st.switch_page("pages/find_your_size.py")
         else:
             st.switch_page("pages/login.py")
-    # TODO: switch_page to the Browse page once a teammate adds it
     if st.button("Browse size charts"):
-        st.toast("The Browse page is coming soon.")
+        st.switch_page("pages/browse_size_charts.py")
 
 st.space("medium")
 
 # Example chat so visitors can see what the app does
 with st.container(horizontal=True, horizontal_alignment="center"):
     with st.container(border=True, width=760):
-        with st.chat_message("user", avatar=":material/person:"):
-            st.write("I'm a medium at UNIQLO. What should I get at Zara?")
+        # The user's message on the right, like the Ask page
+        with st.container(horizontal_alignment="right"):
+            with st.chat_message("user", avatar=":material/person:", width="content"):
+                st.write("I'm a medium at UNIQLO. What should I get at Zara?")
         with st.chat_message("assistant", avatar=":material/checkroom:"):
             st.write(
                 "Get a **M**. It's within an inch of your UNIQLO M. "
@@ -75,5 +76,5 @@ st.divider()
 # Brands we have size charts for
 st.caption("Size charts for")
 with st.container(horizontal=True, horizontal_alignment="distribute"):
-    for brand in BRANDS:
+    for brand in get_brands():
         st.markdown(f"##### {brand}", anchors=False)

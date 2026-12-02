@@ -1,5 +1,6 @@
 import json
 import os
+import time
 
 from google import genai
 from google.genai import types
@@ -13,7 +14,9 @@ except ImportError:
     pass
 
 MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+FALLBACK_MODEL_NAME = os.getenv("GEMINI_FALLBACK_MODEL", "")
 MAX_TOOL_ROUNDS = 3
+MAX_BUSY_RETRIES = 3
 GENDER = "Men"
 
 SYSTEM_PROMPT = """You are NoGuess, a clothing size assistant.
@@ -440,6 +443,32 @@ def build_contents(question, history):
     return contents
 
 
+def is_busy_error(error_text):
+    return "503" in error_text or "UNAVAILABLE" in error_text
+
+
+def generate_with_retry(client, contents, config):
+    models_to_try = [MODEL_NAME]
+    if FALLBACK_MODEL_NAME != "" and FALLBACK_MODEL_NAME != MODEL_NAME:
+        models_to_try.append(FALLBACK_MODEL_NAME)
+
+    last_error = None
+    for model_name in models_to_try:
+        wait_seconds = 1
+        for attempt in range(MAX_BUSY_RETRIES):
+            try:
+                return client.models.generate_content(model=model_name, contents=contents, config=config)
+            except Exception as e:
+                if not is_busy_error(str(e)):
+                    raise
+                last_error = e
+                print("gemini busy on", model_name, "attempt", attempt + 1, "of", MAX_BUSY_RETRIES)
+                if attempt + 1 < MAX_BUSY_RETRIES:
+                    time.sleep(wait_seconds)
+                    wait_seconds = wait_seconds * 2
+    raise last_error
+
+
 def ask(question, user_key=None, history=None):
     api_key = os.getenv("GEMINI_API_KEY")
     if api_key is None or api_key == "":
@@ -459,7 +488,7 @@ def ask(question, user_key=None, history=None):
 
     try:
         for round_number in range(MAX_TOOL_ROUNDS):
-            response = client.models.generate_content(model=MODEL_NAME, contents=contents, config=config)
+            response = generate_with_retry(client, contents, config)
 
             model_content = response.candidates[0].content
             function_calls = []
@@ -504,6 +533,8 @@ def ask(question, user_key=None, history=None):
         error_text = str(e)
         if "429" in error_text or "RESOURCE_EXHAUSTED" in error_text:
             return {"answer": "Too many questions at once (free tier limit), wait a few seconds and try again.", "rows": [], "tool_used": tool_used}
+        if is_busy_error(error_text):
+            return {"answer": "The AI is busy right now (high demand), try again in a minute.", "rows": [], "tool_used": tool_used}
         return {"answer": "Couldn't reach the AI right now, try again in a bit.", "rows": [], "tool_used": tool_used}
 
 
